@@ -154,6 +154,9 @@ for team_name in team_names:
 ```\n\n"
 
                 for index, question in enumerate(questions):
+                    if question["hide_question"]:
+                        continue
+
                     qmd_content += f"{index + 1}. {question['question']}\n\n"
 
                     if "choices" in question:
