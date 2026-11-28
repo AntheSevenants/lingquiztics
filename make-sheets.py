@@ -133,7 +133,7 @@ for team_name in team_names:
                             qmd_content += f"{l_index}. ..................................................... & {r_index}. ..................................................... \\\\\n\
 \\hline\n"  
                         else:
-                            qmd_content += f"{l_index}.{left_answer} & {r_index}. {right_answer} \\\\\n\
+                            qmd_content += f"{l_index}. {left_answer} & {r_index}. {right_answer} \\\\\n\
 \\hline\n"  
 
                         # if q_index == 2:
