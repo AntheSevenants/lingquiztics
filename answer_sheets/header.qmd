@@ -12,9 +12,9 @@ format:
           \usepackage{amssymb}
           \setmainfont[ExternalLocation=answer_sheets/, ItalicFont=Arial Italic.ttf, Ligatures=TeX]{Arial.ttf}
     geometry:
-      - top=20mm
+      - top=5mm
       - left=20mm
       - right=20mm
-      - bottom=10mm
+      - bottom=5mm
       - heightrounded
 ---

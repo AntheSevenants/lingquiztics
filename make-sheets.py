@@ -24,6 +24,7 @@ parser.add_argument('--output_file', type=str, nargs='?', default="answer_sheets
 parser.add_argument('--keep_md', action='store_true', help='Whether to keep the Markdown file')
 parser.add_argument('--no_chain', action='store_true', help='Whether to chain the output to Quarto immediately')
 parser.add_argument('--double_points', action='store_true', help='Whether to give opportunity to double points')
+parser.add_argument('--wide_table_rounds', action='store_true', help='Disable two columns in the table rounds')
 parser.add_argument('--dutch', action='store_true', help='Set everything to Dutch')
 args = parser.parse_args()
 
@@ -98,54 +99,94 @@ for team_name in team_names:
 \\endgroup\n\
 ```\n\n"
 
+        solo_table_start = "```{=latex}\n\
+\\begingroup\n\
+\\normalsize\n\
+\\setlength{\\tabcolsep}{20pt}\n\
+\\renewcommand{\\arraystretch}{1.5}\n\
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash}X|}\n\
+\\hline\n"
+
         if durante:
             # Image round
             if "images" in questions[0]:
-                PER_PAGE = 10
-                pages = [questions[i : i + PER_PAGE] for i in range(0, len(questions), PER_PAGE)]
+                # Two columns
+                if not args.wide_table_rounds:
+                    PER_PAGE = 10
+                    pages = [questions[i : i + PER_PAGE] for i in range(0, len(questions), PER_PAGE)]
 
-                for page_no, page in enumerate(pages):
-                    # Header
-                    qmd_content += table_start
-                    questions_no = len(page)
-                    pair_count = math.ceil(questions_no / 2)
+                    for page_no, page in enumerate(pages):
+                        # Header
+                        qmd_content += table_start
+                        questions_no = len(page)
+                        pair_count = math.ceil(questions_no / 2)
 
-                    for q_index in range(pair_count):
-                        l_index = page_no * PER_PAGE + 2 * q_index + 1
-                        r_index = page_no * PER_PAGE + 2 * q_index + 2
+                        for q_index in range(pair_count):
+                            l_index = page_no * PER_PAGE + 2 * q_index + 1
+                            r_index = page_no * PER_PAGE + 2 * q_index + 2
 
-                        left_question = questions[l_index - 1]
-                        right_question = questions[r_index - 1]
+                            left_question = questions[l_index - 1]
+                            right_question = questions[r_index - 1]
 
-                        left_image = left_question["images"][0]
-                        right_image = right_question["images"][0]
+                            left_image = left_question["images"][0]
+                            right_image = right_question["images"][0]
 
-                        relative_left_image = os.path.join(questions_basedir, left_image)
-                        relative_right_image = os.path.join(questions_basedir, right_image)
+                            relative_left_image = os.path.join(questions_basedir, left_image)
+                            relative_right_image = os.path.join(questions_basedir, right_image)
 
-                        left_answer = left_question["answer"]
-                        right_answer = right_question["answer"]
+                            left_answer = left_question["answer"]
+                            right_answer = right_question["answer"]
 
-                        qmd_content += f"\
+                            qmd_content += f"\
 \\includegraphics[width=0.35\\textwidth]{{{relative_left_image}}} & \\includegraphics[width=0.35\\textwidth]{{{relative_right_image}}}\\\\\n"
-                    
-                        if not key:
-                            qmd_content += f"{l_index}. ..................................................... & {r_index}. ..................................................... \\\\\n\
-\\hline\n"  
-                        else:
-                            qmd_content += f"{l_index}. {left_answer} & {r_index}. {right_answer} \\\\\n\
-\\hline\n"  
 
-                        # if q_index == 2:
-                        #      qmd_content += table_end
-                        #      qmd_content += "\n\n{{< pagebreak >}}\n\n"
-                        #      qmd_content += table_start
+                            if not key:
+                                qmd_content += f"{l_index}. ..................................................... & {r_index}. ..................................................... \\\\\n\
+\\hline\n"      
+                            else:
+                                qmd_content += f"{l_index}. {left_answer} & {r_index}. {right_answer} \\\\\n\
+\\hline\n"      
 
-                    qmd_content += table_end
-                    qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                            # if q_index == 2:
+                            #      qmd_content += table_end
+                            #      qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                            #      qmd_content += table_start
 
-                    # No separate answering sheet is needed
+                        qmd_content += table_end
+                else:
+                    PER_PAGE = 4
+                    pages = [questions[i : i + PER_PAGE] for i in range(0, len(questions), PER_PAGE)]
+
+                    for page_no, page in enumerate(pages):
+                        # Header
+                        qmd_content += table_start
+                        questions_no = len(page)
+
+                        for q_index, question in enumerate(page):
+                            index = (page_no * PER_PAGE) + (q_index + 1)
+                            relative_image = os.path.join(questions_basedir, question["images"][0])
+                            answer = question["answer"]
+
+                            qmd_content += f"\
+\\includegraphics[width=0.55\\textwidth]{{{relative_image}}} \\\\\n"
+
+                            if not key:
+                                qmd_content += f"{index}. ..................................................... \\\\\n\
+\\hline\n"      
+                            else:
+                                qmd_content += f"{index}. {answer} \\\\\n\
+\\hline\n"      
+
+                            # if q_index == 2:
+                            #      qmd_content += table_end
+                            #      qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                            #      qmd_content += table_start
+
+                        qmd_content += table_end
+
+                qmd_content += "\n\n{{< pagebreak >}}\n\n"
                 
+                # No separate answering sheet is needed
                 continue
             else:
                 all_hidden = all(question["hide_question"] for question in questions)
