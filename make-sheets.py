@@ -101,47 +101,51 @@ for team_name in team_names:
         if durante:
             # Image round
             if "images" in questions[0]:
-                # Header
-                qmd_content += table_start
-                questions_no = len(questions)
-                pair_count = math.ceil(questions_no / 2)
-                
-                for q_index in range(pair_count):
-                    l_index = 2 * q_index + 1
-                    r_index = 2 * q_index + 2
+                PER_PAGE = 10
+                pages = [questions[i : i + PER_PAGE] for i in range(0, len(questions), PER_PAGE)]
 
-                    left_question = questions[l_index - 1]
-                    right_question = questions[r_index - 1]
+                for page_no, page in enumerate(pages):
+                    # Header
+                    qmd_content += table_start
+                    questions_no = len(page)
+                    pair_count = math.ceil(questions_no / 2)
 
-                    left_image = left_question["images"][0]
-                    right_image = right_question["images"][0]
+                    for q_index in range(pair_count):
+                        l_index = page_no * PER_PAGE + 2 * q_index + 1
+                        r_index = page_no * PER_PAGE + 2 * q_index + 2
 
-                    relative_left_image = os.path.join(questions_basedir, left_image)
-                    relative_right_image = os.path.join(questions_basedir, right_image)
+                        left_question = questions[l_index - 1]
+                        right_question = questions[r_index - 1]
 
-                    left_answer = left_question["answer"]
-                    right_answer = right_question["answer"]
+                        left_image = left_question["images"][0]
+                        right_image = right_question["images"][0]
 
-                    qmd_content += f"\
-\\includegraphics[width=0.28\\textwidth]{{{relative_left_image}}} & \\includegraphics[width=0.28\\textwidth]{{{relative_right_image}}}\\\\\n"
+                        relative_left_image = os.path.join(questions_basedir, left_image)
+                        relative_right_image = os.path.join(questions_basedir, right_image)
+
+                        left_answer = left_question["answer"]
+                        right_answer = right_question["answer"]
+
+                        qmd_content += f"\
+\\includegraphics[width=0.35\\textwidth]{{{relative_left_image}}} & \\includegraphics[width=0.35\\textwidth]{{{relative_right_image}}}\\\\\n"
                     
-                    if not key:
-                        qmd_content += f"{l_index}. ..................................................... & {r_index}. ..................................................... \\\\\n\
-\\hline\n"
-                    else:
-                        qmd_content += f"{l_index}.{left_answer} & {r_index}. {right_answer} \\\\\n\
-\\hline\n"
-                    
-                    # if q_index == 2:
-                    #      qmd_content += table_end
-                    #      qmd_content += "\n\n{{< pagebreak >}}\n\n"
-                    #      qmd_content += table_start
+                        if not key:
+                            qmd_content += f"{l_index}. ..................................................... & {r_index}. ..................................................... \\\\\n\
+\\hline\n"  
+                        else:
+                            qmd_content += f"{l_index}.{left_answer} & {r_index}. {right_answer} \\\\\n\
+\\hline\n"  
 
-                qmd_content += table_end
-                qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                        # if q_index == 2:
+                        #      qmd_content += table_end
+                        #      qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                        #      qmd_content += table_start
 
-                # No separate answering sheet is needed
-                continue
+                    qmd_content += table_end
+                    qmd_content += "\n\n{{< pagebreak >}}\n\n"
+
+                    # No separate answering sheet is needed
+                    continue
             else:
                 qmd_content += "```{=latex}\n\
 {\n\
