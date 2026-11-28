@@ -39,7 +39,7 @@ The top level is a named object, with round names as keys. The value for each ro
 
 ### Rounds
 
-If you prefix a round name with `_durante`, that round will be processed as a so-called table round. A table round is a round where the questions are given to the quizzers at the beginning of another round on a sheet of paper. They are not offered in the presentation, but are meant to be solved while the other rounds are ongoing. You define your table round at the moment where you want everyone to hand in. The revision for that round will be shown in the presentation. Table rounds can feature images or multiple choice.
+If you prefix a round name with `durante_`, that round will be processed as a so-called table round. A table round is a round where the questions are given to the quizzers at the beginning of another round on a sheet of paper. They are not offered in the presentation, but are meant to be solved while the other rounds are ongoing. You define your table round at the moment where you want everyone to hand in. The revision for that round will be shown in the presentation. Table rounds can feature images or multiple choice.
 
 ### Questions
 
