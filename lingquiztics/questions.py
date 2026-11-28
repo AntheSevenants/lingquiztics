@@ -97,6 +97,9 @@ def output_question(question, index, revision_round=False, mc_bold=False, base_d
 
     # For multiple choice questions
     if "choices" in question:
+        if "video" in question:
+            qmd_content += ":::: {style=\"font-size: 70%;\"}\n\n"
+
         # No incremental for the revision round
         if revision_round:
             qmd_content += "::: {.nonincremental}\n"
@@ -111,7 +114,10 @@ def output_question(question, index, revision_round=False, mc_bold=False, base_d
                 qmd_content += f"{letter}.  {choice}\n"
 
         if revision_round:
-            qmd_content += ":::\n"
+            qmd_content += ":::\n\n"
+
+        if "video" in question:
+            qmd_content += "\n::::\n"
 
         qmd_content += "\n\n"
     
