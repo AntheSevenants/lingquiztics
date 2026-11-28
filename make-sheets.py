@@ -148,37 +148,43 @@ for team_name in team_names:
                 
                 continue
             else:
-                qmd_content += "```{=latex}\n\
+                all_hidden = all(question["hide_question"] for question in questions)
+                if not all_hidden:
+                    qmd_content += "```{=latex}\n\
 {\n\
 \\Large\n\
 ```\n\n"
 
-                for index, question in enumerate(questions):
-                    if question["hide_question"]:
-                        continue
+                    for index, question in enumerate(questions):
+                        if question["hide_question"]:
+                            continue
 
-                    qmd_content += f"{index + 1}. {question['question']}\n\n"
+                        qmd_content += f"{index + 1}. {question['question']}\n\n"
 
-                    if "choices" in question:
-                        for c_index, choice in enumerate(question["choices"]):
-                            letter = lingquiztics.tools.index_to_letter(c_index).upper()
-                            qmd_content += f"{letter}.  {choice}\n"
+                        if "choices" in question:
+                            for c_index, choice in enumerate(question["choices"]):
+                                letter = lingquiztics.tools.index_to_letter(c_index).upper()
+                                qmd_content += f"{letter}.  {choice}\n"
                 
-                    qmd_content += "\n\
+                        qmd_content += "\n\
 ```{=latex}\n\
 \\filbreak\n\
 ```\n\n\n"
             
-                qmd_content += "```{=latex}\n\
+                    qmd_content += "```{=latex}\n\
 }\n\
 ```\n\n"
 
-                # Add pagebreak
-                qmd_content += "\n\n{{< pagebreak >}}\n\n"
+                    # Add pagebreak
+                    qmd_content += "\n\n{{< pagebreak >}}\n\n"
 
-                qmd_content += lingquiztics.tools.render_header(quiz_round, team_name)
+                    qmd_content += lingquiztics.tools.render_header(quiz_round, team_name)
 
-        qmd_content += "```{=latex}\n\
+        PER_PAGE = 10
+        pages = [questions[i : i + PER_PAGE] for i in range(0, len(questions), PER_PAGE)]
+
+        for page_no, page in enumerate(pages):
+            qmd_content += "```{=latex}\n\
 \\begingroup\n\
 {\\Huge\n\
 \\setlength{\\tabcolsep}{20pt}\n\
@@ -186,36 +192,37 @@ for team_name in team_names:
 \\begin{tabularx}{\\textwidth}{|c|X|}\n\
 \hline\n"
 
-        for index, question in enumerate(questions):
-            row_content = ""
+            for index, question in enumerate(page):
+                row_content = ""
 
-            if key:
-                # Regular answer
-                if "choices" not in question:
-                    corrector_explanation = ""
-                    prefix = ""
-                    if "corrector_note" in question:
-                        corrector_explanation = f"\\color{{gray}}~({question['corrector_note']})\\color{{black}}"
-                        prefix = "\\Large "
+                if key:
+                    # Regular answer
+                    if "choices" not in question:
+                        corrector_explanation = ""
+                        prefix = ""
+                        if "corrector_note" in question:
+                            corrector_explanation = f"\\color{{gray}}~({question['corrector_note']})\\color{{black}}"
+                            prefix = "\\Large "
 
-                    answer = question["answer"].replace("&", "\\&")
-                    if "corrector_answer" in question:
-                        answer = question["corrector_answer"]
+                        answer = question["answer"].replace("&", "\\&")
+                        if "corrector_answer" in question:
+                            answer = question["corrector_answer"]
 
-                    row_content = f"{prefix}{answer}{corrector_explanation}"
-                # MC answer
-                else:
-                    correct_index = question["choices"].index(question["answer"])
-                    correct_letter = lingquiztics.tools.index_to_letter(correct_index).upper()
-                    row_content = f"{correct_letter}"
+                        row_content = f"{prefix}{answer}{corrector_explanation}"
+                    # MC answer
+                    else:
+                        correct_index = question["choices"].index(question["answer"])
+                        correct_letter = lingquiztics.tools.index_to_letter(correct_index).upper()
+                        row_content = f"{correct_letter}"
 
-            elif "choices" in question:
-                row_content = " \\hspace{0.5cm} ".join([ lingquiztics.tools.index_to_letter(i).upper() 
-                    for i in range(len(question["choices"])) ])
+                elif "choices" in question:
+                    row_content = " \\hspace{0.5cm} ".join([ lingquiztics.tools.index_to_letter(i).upper() 
+                        for i in range(len(question["choices"])) ])
 
-            qmd_content += f"{index + 1} & {row_content} \\\\ \\hline\n"
+                question_index = page_no * PER_PAGE + index + 1
+                qmd_content += f"{question_index} & {row_content} \\\\ \\hline\n"
 
-        qmd_content += "\\end{tabularx}\n\
+            qmd_content += "\\end{tabularx}\n\
 }\n\
 \\endgroup\n\
 ```\n\n"
