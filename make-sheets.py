@@ -145,7 +145,8 @@ for team_name in team_names:
                     qmd_content += "\n\n{{< pagebreak >}}\n\n"
 
                     # No separate answering sheet is needed
-                    continue
+                
+                continue
             else:
                 qmd_content += "```{=latex}\n\
 {\n\
