@@ -17,8 +17,10 @@
 }
 
 .img-duo {
-    max-height: 80% !important;
-    max-width: 10vw !important;
+    width: clamp(150px, 20vw, 400px); 
+    aspect-ratio: auto; 
+    object-fit: contain;
+    max-height: 80vh !important; 
 }
 
 
