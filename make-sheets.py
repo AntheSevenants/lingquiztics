@@ -28,7 +28,7 @@ parser.add_argument('--wide_table_rounds', action='store_true', help='Disable tw
 parser.add_argument('--dutch', action='store_true', help='Set everything to Dutch')
 args = parser.parse_args()
 
-TEMP_FILENAME = "answer_sheets.qmd"
+TEMP_FILENAME = "answer_sheets_tmp.qmd"
 
 no_chain = args.no_chain is not False
 double_points = args.double_points is not False
